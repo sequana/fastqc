@@ -279,7 +279,7 @@ localrules: rulegraph, dot2svg, md5sum, plotting_and_stats
 
 onsuccess:
 
-    from sequana_report import SequanaBaseModule as SequanaReport
+    from sequana.modules_report.summary import SequanaReport
     from sequana import logger
     logger.setLevel("INFO")
 
