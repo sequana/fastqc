@@ -123,6 +123,8 @@ Changelog
 ========= ====================================================================
 Version   Description
 ========= ====================================================================
+1.11.0    * Read the FastQC and Falco reports with a parser included in the
+            pipeline instead of sequana.fastqc
 1.10.0    * Fix --skip-multiqc flag (was is_flag=False, now is_flag=True)
           * Add multiqc_config rule so read_count_multiplier is written
             before multiqc runs (ordering fix)
