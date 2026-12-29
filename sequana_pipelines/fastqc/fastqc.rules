@@ -163,8 +163,7 @@ if config['multiqc']['do']:
             "multiqc_config.yaml"
         run:
             import glob
-            from sequana.fastqc import FastQC
-            f = FastQC()
+            from sequana_pipelines.fastqc.report_parser import read_report
             max_sequences = 0
             for sample in manager.samples:
                 if METHOD == "fastqc":
@@ -173,9 +172,8 @@ if config['multiqc']['do']:
                     filenames = glob.glob("samples/{}/fastqc_*txt".format(sample))
                 filenames = sorted(filenames)
                 if filenames:
-                    f.read_sample(filenames[0], sample)
-                    max_sequences = max(max_sequences,
-                        f.fastqc_data[sample]['basic_statistics']['Total Sequences'])
+                    statistics, _ = read_report(filenames[0])
+                    max_sequences = max(max_sequences, statistics['Total Sequences'])
             with open(str(output[0]), "w") as fout:
                 if 0 < max_sequences < 1000000:
                     fout.write("read_count_multiplier: 1\n")
@@ -235,14 +233,14 @@ rule plotting_and_stats:
         **config["plotting_and_stats"]["resources"]
     run:
         import glob
-        from sequana.fastqc import FastQC
+        from sequana_pipelines.fastqc.report_parser import plot_sequence_quality, read_report
         from sequana.summary import Summary
         from sequana_pipelines.fastqc import version
         summary = Summary("fastqc", caller="sequana_fastqc", sample_name="multi samples")
         summary.description = "summary sequana_fastqc pipeline"
         summary.pipeline_version = version
 
-        f = FastQC()
+        qualities = []
         for sample in manager.samples:
             if METHOD == "fastqc":
                 filenames = glob.glob("samples/{}/*zip".format(sample))
@@ -253,8 +251,8 @@ rule plotting_and_stats:
                 raise ValueError(
                     f"Unexpected number of FastQC output files for sample '{sample}': {filenames}")
             if len(filenames) != 0:
-                f.read_sample(filenames[0], sample)
-                summary.data[sample] = f.fastqc_data[sample]['basic_statistics']
+                summary.data[sample], quality = read_report(filenames[0])
+                qualities.append(quality)
             else:
                 summary.data[sample] = {
                     'Filename': 'No fastqc found',
@@ -266,7 +264,7 @@ rule plotting_and_stats:
                     'mean_quality': 0, 'avg_sequence_length': 0}
         summary.to_json(output[1])
 
-        f.plot_sequence_quality()
+        plot_sequence_quality(qualities)
         from pylab import savefig, gcf
         f = gcf()
         f.set_size_inches(10,6)
