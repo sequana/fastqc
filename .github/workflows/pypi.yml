@@ -1,5 +1,5 @@
 name: Publish to PyPI
-on: 
+on:
   workflow_dispatch:
   push:
     tags:
@@ -7,34 +7,27 @@ on:
 
 jobs:
   build-n-publish:
-    name: Build and publish to PyPI and TestPyPI
+    name: Build and publish to PyPI
     runs-on: ubuntu-latest
+    # trusted publishing: PyPI checks the identity of this workflow, no API token is needed
     permissions:
+      contents: read
       id-token: write
     steps:
     - uses: actions/checkout@v4
     - name: Set up Python 3.11
       uses: actions/setup-python@v5
       with:
-        python-version: 3.11
+        python-version: '3.11'
 
-    - name: Install package 
-      run: |
-          pip install build poetry
+    - name: Install poetry
+      run: pip install poetry
 
-    - name: Build source tarball
+    - name: Build distributions
       run: |
-          rm -rf dist;
+          rm -rf dist
           poetry build
- 
-    - name: Publish distribution to Test PyPI
-      if: startsWith(github.ref, 'refs/tags')
-      uses: pypa/gh-action-pypi-publish@release/v1
-      with:
-        password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-        repository-url: https://test.pypi.org/legacy/
+
     - name: Publish distribution to PyPI
       if: startsWith(github.ref, 'refs/tags')
       uses: pypa/gh-action-pypi-publish@release/v1
-      with:
-        password: ${{ secrets.PYPI_API_TOKEN }}
