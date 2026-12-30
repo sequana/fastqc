@@ -13,7 +13,8 @@ on:
 
 jobs:
   build-linux:
-    runs-on: ubuntu-latest
+    # the apptainer package cannot be installed on newer releases
+    runs-on: ubuntu-24.04
     strategy:
       max-parallel: 5
       matrix:
@@ -38,8 +39,7 @@ jobs:
     # Install Apptainer from GitHub releases (avoids flaky Launchpad PPA)
     - name: Install Apptainer
       run: |
-        APPTAINER_VERSION=$(curl -s https://api.github.com/repos/apptainer/apptainer/releases/latest \
-          | grep '"tag_name"' | cut -d'"' -f4 | sed 's/v//')
+        APPTAINER_VERSION=1.4.5
         wget -q "https://github.com/apptainer/apptainer/releases/download/v${APPTAINER_VERSION}/apptainer_${APPTAINER_VERSION}_amd64.deb"
         sudo apt-get install -y "./apptainer_${APPTAINER_VERSION}_amd64.deb"
         apptainer --version
@@ -68,4 +68,4 @@ jobs:
     # Run tests using Apptainer
     - name: Run Apptainer tests
       run: |
-        sequana_fastqc --input-directory test/data/ --use-apptainer --apptainer-prefix ~/.apptainer/cache && cd fastqc && bash fastqc.sh
+        sequana_fastqc --input-directory test/data/ --apptainer-prefix ~/.apptainer/cache && cd fastqc && bash fastqc.sh

@@ -300,8 +300,10 @@ onsuccess:
         data = json.load(fh)
     df = pd.DataFrame(data['data'])
     df = df.T
-    df.drop(['File type', "Encoding", "Sequences flagged as poor quality"],
-        axis=1, inplace=True)
+    # the fields of the basic statistics depend on the version of FastQC and Falco
+    df.drop(['File type', "Encoding", "Sequences flagged as poor quality",
+             "Total Bases", "Mean Length", "Median Length"],
+        axis=1, inplace=True, errors="ignore")
     df['mean_quality'] = [int(float(x)*100)/100 for x in df['mean_quality']]
     df['total_deduplicated_percentage'] = [int(float(x)*100)/100 for x in df['total_deduplicated_percentage']]
 

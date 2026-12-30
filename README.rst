@@ -61,13 +61,11 @@ See ``.sequana/profile/config.yaml`` to tune Snakemake behaviour (cores, cluster
 Usage with apptainer
 ~~~~~~~~~~~~~~~~~~~~~
 
-With apptainer, initiate the working directory as follows::
+Set ``--apptainer-prefix`` to use the containers instead of locally installed
+tools. Images are downloaded in that directory, which you can share between
+projects::
 
-    sequana_fastqc --input-directory DATAPATH --use-apptainer
-
-Images are downloaded in the working directory but you can store them in a shared location::
-
-    sequana_fastqc --input-directory DATAPATH --use-apptainer --apptainer-prefix ~/.sequana/apptainers
+    sequana_fastqc --input-directory DATAPATH --apptainer-prefix ~/.sequana/apptainers
 
 and then::
 
@@ -125,6 +123,8 @@ Version   Description
 ========= ====================================================================
 1.10.0    * Read the FastQC and Falco reports with a parser included in the
             pipeline instead of sequana.fastqc
+          * Support FastQC 0.13, which changed the basic statistics
+          * Require falco < 2, whose command line is not supported yet
           * Fix --skip-multiqc flag (was is_flag=False, now is_flag=True)
           * Add multiqc_config rule so read_count_multiplier is written
             before multiqc runs (ordering fix)
